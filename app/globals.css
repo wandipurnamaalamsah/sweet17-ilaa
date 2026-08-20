@@ -1,0 +1,261 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(circle at 15% 20%, #ffd9ec 0%, transparent 45%),
+    radial-gradient(circle at 85% 10%, #f1d9ff 0%, transparent 40%),
+    radial-gradient(circle at 50% 90%, #ffe3f2 0%, transparent 50%),
+    linear-gradient(180deg, #fff5fb 0%, #ffeaf5 40%, #fbe6ff 100%);
+  color: #5a2340;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: #ff5fa2;
+  color: #fff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #ffd9ec;
+}
+::-webkit-scrollbar-thumb {
+  background: #ff5fa2;
+  border-radius: 10px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #d6006c;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.glossy-card {
+  background: linear-gradient(155deg, #ffffff 0%, #fff0f7 100%);
+  box-shadow: 0 18px 40px rgba(214, 0, 108, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+
+/* Mobile layout guardrails: prevent long text, cards and fixed controls from colliding. */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+img, video, canvas {
+  max-width: 100%;
+}
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Sitewide fix buat "klik/tap kerasa macet" di mobile: browser mobile suka
+   nunda event click ~300ms atau nunggu double-tap-zoom kalau elemennya nggak
+   dikasih tahu bahwa dia cuma perlu di-tap sekali. */
+button,
+a,
+[role="button"],
+.cursor-pointer {
+  touch-action: manipulation;
+}
+
+/* Fix tombol kerasa "macet"/butuh tap 2-3x di HP: banyak tombol pakai efek
+   hover:-translate / hover:scale (buat geser dikit pas mouse hover). Di HP,
+   begitu jari nyentuh, browser nge-lock status :hover itu sampai user tap di
+   tempat lain — jadi tombolnya kegeser posisi/ukuran pas lagi disentuh, dan
+   tap kedua kadang meleset dari area barunya. Ini matiin efek geser hover
+   itu khusus buat perangkat sentuh (yang nggak punya hover beneran), tapi
+   feedback pas ditekan (active:scale dll) tetap jalan normal. */
+@media (hover: none) {
+  [class*="hover:"]:hover {
+    transform: none !important;
+  }
+}
+
+/* Mobile 17 Alasan Kecil: strip kartu tetap bisa digeser horizontal dengan jari.
+   touch-action: pan-x sengaja dipasang di track DAN kartunya supaya aturan
+   touch-action global pada button tidak mematikan gesture geser. */
+.reasons17-mobile-strip {
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  cursor: grab;
+}
+
+.reasons17-mobile-strip:active {
+  cursor: grabbing;
+}
+
+.reasons17-mobile-card {
+  touch-action: pan-x;
+}
+
+@media (max-width: 640px) {
+  section {
+    overflow-wrap: anywhere;
+  }
+
+  .glossy-card {
+    box-shadow: 0 12px 28px rgba(214, 0, 108, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  #letter-section,
+  #seventeen-section,
+  #gallery-section {
+    overflow: hidden;
+  }
+}
+
+/* ── Global keyframes (moved from styled-jsx for App Router / Vercel compatibility) ── */
+
+@keyframes bobIndividual {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%       { transform: translateY(-16px) rotate(2deg); }
+}
+
+/* Dulu animasi ini geser properti "bottom" tiap frame — itu artinya browser
+   harus hitung ulang layout (reflow) tiap frame, untuk SETIAP balon yang lagi
+   melayang bareng. Di HP yang kurang kuat, ini nyumbang ke rasa "macet" pas
+   nge-tap, karena main thread sibuk itung ulang layout. Sekarang pindah ke
+   "transform: translateY", yang murni kerjaan GPU/compositor dan nggak
+   memicu reflow sama sekali — jarak tempuhnya sama (620px), cuma caranya
+   yang beda. */
+@keyframes floatBalloon {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(-620px); }
+}
+
+@keyframes sparkleFade {
+  0%   { transform: scale(1);             opacity: 1; }
+  100% { transform: scale(0) translateY(-20px); opacity: 0; }
+}
+
+@keyframes smokeRise {
+  0%   { opacity: 0.6; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0;   transform: translate(-50%, -40px) scale(3); }
+}
+
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes counterSpin {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes giftWobble {
+  0%, 100% { transform: rotate(-3deg) scale(1); }
+  50%       { transform: rotate(3deg) scale(1.04); }
+}
+
+@keyframes lidFly {
+  0%   { transform: translateY(0)   rotate(0deg)  scale(1);    opacity: 1; }
+  100% { transform: translateY(-120px) rotate(-22deg) scale(.85); opacity: 0; }
+}
+
+@keyframes cakeReveal {
+  0%   { opacity: 0; transform: translateY(34px) scale(.82); }
+  60%  { opacity: 1; transform: translateY(-4px) scale(1.015); }
+  100% { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+/* Nyala lilin: dulu class-nya manggil animasi "flicker" yang keyframe-nya
+   nggak pernah didefinisikan di mana pun (jadi apinya nyala diam, nggak ada
+   gerakan sama sekali). Sekarang dibikin ada, tapi sengaja LEMBUT & kecil
+   ayunannya (bukan kedap-kedip kasar) — biar kesannya "bertahan nyala
+   dengan tenang" sesuai yang diminta, bukan gampang mati/goyang liar. */
+@keyframes flicker {
+  0%   { transform: translateX(-50%) scale(1) rotate(-1.5deg); opacity: 0.94; }
+  50%  { transform: translateX(-50%) scale(1.06) rotate(1.5deg); opacity: 1; }
+  100% { transform: translateX(-50%) scale(0.97) rotate(-1deg); opacity: 0.96; }
+}
+
+/* Cahaya hangat di sekitar api yang membesar-mengecil pelan — lapisan
+   terpisah dari "flicker" di atas supaya glow-nya kerasa lebih "bertahan
+   soft" (nggak ikut goyang bareng bentuk apinya, cuma napas pelan). */
+@keyframes candleGlow {
+  0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(0.92); }
+  50%      { opacity: 0.9;  transform: translateX(-50%) scale(1.12); }
+}
+
+@keyframes heartFloat {
+  0%   { transform: scale(0.5) translateY(0); opacity: 1; }
+  100% { transform: scale(1.2) translateY(-30px); opacity: 0; }
+}
+
+@keyframes sakuraFall {
+  0%   { transform: translateY(-10vh); }
+  100% { transform: translateY(110vh); }
+}
+
+@keyframes sakuraSway {
+  0%, 100% { transform: translateX(-15px) rotate(-15deg); }
+  50%      { transform: translateX(15px) rotate(15deg); }
+}
+
+/* Strip foto "Momen-momen lainnya" digeser lewat JS (drag tangan + auto-scroll
+   pelan), bukan lagi animasi CSS murni — makanya scrollbar-nya disembunyikan
+   di sini biar keliatan tetap seperti carousel, bukan area scroll biasa. */
+.moments-track {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.moments-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── One shared background across the entire experience ──
+   Every section sits on the same soft blush canvas. Section contrast comes
+   from layout, cards, shadows, typography and decoration — never from hard
+   background color changes between sections. */
+main > section {
+  background: transparent !important;
+}
+
+@keyframes constellationPulse {
+  0%, 100% { opacity: .78; filter: drop-shadow(0 0 3px rgba(255, 105, 183, .45)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 8px rgba(255, 105, 183, .85)); }
+}
+
+@keyframes beamTravel {
+  to { stroke-dashoffset: -8; }
+}
+
+@keyframes heartBeatSoft {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.12); }
+  60% { transform: scale(.98); }
+}
+
+@keyframes finalHeartBurst {
+  0% { opacity: 0; transform: scale(.35) translateY(0); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.15) translateY(-30px); }
+}
